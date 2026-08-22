@@ -4,24 +4,30 @@
 
 const INSTAGRAM_HANDLE = "wavewears_";
 
-/* Paste your Formspree (or similar) form endpoint here to make "Notify me"
-   submissions actually reach you by email. Sign up free at formspree.io,
-   create a form, and replace the URL below with the one they give you.
-   Until you do, submissions will show an error instead of sending. */
-const NOTIFY_FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+const NOTIFY_FORM_ENDPOINT = "https://formspree.io/f/mwlezqja";
+
+/* Homepage hero slideshow. Add your photos to an images/homepage/ folder
+   and list their paths here, in the order you want them to rotate.
+   Leave this array empty and the hero just keeps its current gradient
+   background — nothing breaks either way. */
+const HERO_IMAGES = [
+  // "images/homepage/hero-1.jpg",
+  // "images/homepage/hero-2.jpg",
+];
+const HERO_SLIDE_INTERVAL_MS = 5000;
 
 const NAV_LINKS = [
   { key: "home", label: "Home", href: "index.html" },
   { key: "fan", label: "Fan version", href: "fan-version.html" },
   { key: "shorts", label: "Shorts sets", href: "shorts-sets.html" },
   { key: "player", label: "Player version", href: "player-version.html" },
+  { key: "retro", label: "Retro", href: "retro.html" },
   { key: "embroidered", label: "Embroidered", href: "embroidered.html" },
   { key: "clearance", label: "Clearance", href: "clearance.html" },
   { key: "support", label: "Support", href: "support.html" },
 ];
 
 let cart = JSON.parse(localStorage.getItem("wavewears_cart") || "{}");
-let activeTags = [];
 let showOutOfStock = true;
 
 function saveCart() {
@@ -127,7 +133,7 @@ function buildOrderText() {
     .map(([id, qty]) => ({ ...PRODUCTS.find(p => p.id === Number(id)), qty }))
     .filter(i => i.id);
   const total = entries.reduce((s, i) => s + i.qty * i.price, 0);
-  const lines = entries.map(i => `${i.qty}x ${i.name} (${i.club}) - Rs.${i.price * i.qty}`);
+  const lines = entries.map(i => `${i.qty}x ${i.name} - Rs.${i.price * i.qty}`);
   return `Hi wavewears! I'd like to order:\n${lines.join("\n")}\n\nTotal: Rs.${total}`;
 }
 
@@ -150,37 +156,7 @@ function openCart() { document.getElementById("overlay").classList.add("open"); 
 function closeCart() { document.getElementById("overlay").classList.remove("open"); }
 function closeCartOverlay(e) { if (e.target.id === "overlay") closeCart(); }
 
-/* Category page catalog rendering (fan / shorts / player / embroidered / clearance) */
-function renderChips(category) {
-  const container = document.getElementById("chip-container");
-  if (!container) return;
-  const tagSet = new Set();
-  PRODUCTS.filter(p => p.category === category).forEach(p => p.tags.forEach(t => tagSet.add(t)));
-  const tags = Array.from(tagSet);
-
-  container.innerHTML = "";
-  tags.forEach(tag => {
-    const btn = document.createElement("button");
-    btn.className = "chip" + (activeTags.includes(tag) ? " active" : "");
-    btn.textContent = tag;
-    btn.onclick = () => { toggleTag(tag, category); };
-    container.appendChild(btn);
-  });
-  if (activeTags.length > 0) {
-    const clear = document.createElement("button");
-    clear.className = "clear-btn";
-    clear.textContent = "clear";
-    clear.onclick = () => { activeTags = []; renderChips(category); renderProducts(category); };
-    container.appendChild(clear);
-  }
-}
-
-function toggleTag(tag, category) {
-  activeTags = activeTags.includes(tag) ? activeTags.filter(t => t !== tag) : [...activeTags, tag];
-  renderChips(category);
-  renderProducts(category);
-}
-
+/* Category page catalog rendering (fan / shorts / player / retro / embroidered / clearance) */
 function ensureStockToggle(category) {
   const filtersDiv = document.querySelector(".filters");
   if (!filtersDiv || document.getElementById("stock-toggle")) return;
@@ -203,30 +179,32 @@ function ensureStockToggle(category) {
 function renderProducts(category) {
   const grid = document.getElementById("product-grid");
   if (!grid) return;
-  let base = PRODUCTS.filter(p => p.category === category);
-  if (!showOutOfStock) base = base.filter(p => p.inStock);
-  const list = activeTags.length === 0 ? base : base.filter(p => activeTags.some(t => p.tags.includes(t)));
+  let list = PRODUCTS.filter(p => p.category === category);
+  if (!showOutOfStock) list = list.filter(p => p.sizes && p.sizes.length > 0);
 
   grid.innerHTML = "";
   if (list.length === 0) {
-    grid.innerHTML = '<div class="empty-msg">No jerseys match those tags.</div>';
+    grid.innerHTML = '<div class="empty-msg">No jerseys in this category yet.</div>';
     return;
   }
 
   list.forEach(p => {
+    const inStock = p.sizes && p.sizes.length > 0;
     const card = document.createElement("div");
-    card.className = "card" + (p.inStock ? "" : " out-of-stock");
+    card.className = "card" + (inStock ? "" : " out-of-stock");
     card.innerHTML = `
-      <div class="num display">${String(p.id).padStart(2, "0")}</div>
-      <div class="club">${p.club}</div>
+      ${p.image
+        ? `<img class="card-img" src="${p.image}" alt="${p.name}">`
+        : `<div class="card-img placeholder-img">No image yet</div>`}
       <h3>${p.name}</h3>
       <div class="tags">
-        ${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}
-        ${p.inStock ? "" : '<span class="tag stock-tag">out of stock</span>'}
+        ${inStock
+          ? p.sizes.map(s => `<span class="tag">${s}</span>`).join("")
+          : '<span class="tag stock-tag">out of stock</span>'}
       </div>
       <div class="row">
         <span class="price">Rs.${p.price}</span>
-        ${p.inStock
+        ${inStock
           ? `<button class="add-btn" onclick="addToCart(${p.id})">Add to cart</button>`
           : `<button class="notify-btn" onclick="openNotifyModal(${p.id})">Notify me</button>`}
       </div>
@@ -236,8 +214,6 @@ function renderProducts(category) {
 }
 
 function initCatalog(category) {
-  activeTags = [];
-  renderChips(category);
   ensureStockToggle(category);
   renderProducts(category);
 }
@@ -275,7 +251,7 @@ function openNotifyModal(productId) {
   initNotifyModal();
   notifyProductId = productId;
   const product = PRODUCTS.find(p => p.id === productId);
-  document.getElementById("notify-product-name").textContent = product ? `${product.name} (${product.club})` : "";
+  document.getElementById("notify-product-name").textContent = product ? product.name : "";
   document.getElementById("notify-status").textContent = "";
   document.getElementById("notify-overlay").classList.add("open");
 }
@@ -313,7 +289,7 @@ function submitNotify(event) {
   statusEl.style.color = "";
 
   const formData = new FormData();
-  formData.append("product", product ? `${product.name} (${product.club})` : "unknown item");
+  formData.append("product", product ? product.name : "unknown item");
   formData.append("notify_method", method);
   formData.append("contact", contact);
 
@@ -343,4 +319,84 @@ function initSite(pageKey) {
   initCartDrawer();
   initNotifyModal();
   renderCart();
+}
+
+/* Homepage hero heading typewriter effect. Reads whatever text is
+   already in the element, retypes it character by character with a
+   blinking cursor. Change the heading by editing the <h2> text in
+   index.html — no config needed here. */
+function initTypewriter(speed = 60) {
+  const el = document.getElementById("hero-heading");
+  if (!el) return;
+  const fullText = el.textContent.trim();
+  el.textContent = "";
+  el.classList.add("typewriter");
+
+  let i = 0;
+  function typeNext() {
+    if (i <= fullText.length) {
+      el.textContent = fullText.slice(0, i);
+      i++;
+      setTimeout(typeNext, speed);
+    }
+  }
+  typeNext();
+}
+
+/* Homepage hero slideshow — rotates background photos with a fade.
+   No-ops safely if HERO_IMAGES is empty. */
+function initHeroSlideshow() {
+  const container = document.getElementById("hero-slides");
+  const hero = document.getElementById("hero");
+  if (!container || !hero || HERO_IMAGES.length === 0) return;
+
+  hero.classList.add("has-slideshow");
+  HERO_IMAGES.forEach((src, i) => {
+    const slide = document.createElement("div");
+    slide.className = "hero-slide" + (i === 0 ? " active" : "");
+    slide.style.backgroundImage = `url('${src}')`;
+    container.appendChild(slide);
+  });
+
+  if (HERO_IMAGES.length < 2) return;
+  let current = 0;
+  setInterval(() => {
+    const slides = container.querySelectorAll(".hero-slide");
+    slides[current].classList.remove("active");
+    current = (current + 1) % slides.length;
+    slides[current].classList.add("active");
+  }, HERO_SLIDE_INTERVAL_MS);
+}
+
+/* Homepage bestsellers — pulls any product marked bestseller: true
+   from products.js, regardless of category. */
+function renderBestsellers() {
+  const section = document.getElementById("bestsellers-section");
+  const grid = document.getElementById("bestseller-grid");
+  if (!section || !grid || typeof PRODUCTS === "undefined") return;
+
+  const featured = PRODUCTS.filter(p => p.bestseller && p.sizes && p.sizes.length > 0);
+  if (featured.length === 0) {
+    section.style.display = "none";
+    return;
+  }
+
+  grid.innerHTML = "";
+  featured.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <span class="badge-bestseller">Bestseller</span>
+      ${p.image
+        ? `<img class="card-img" src="${p.image}" alt="${p.name}">`
+        : `<div class="card-img placeholder-img">No image yet</div>`}
+      <h3>${p.name}</h3>
+      <div class="tags">${p.sizes.map(s => `<span class="tag">${s}</span>`).join("")}</div>
+      <div class="row">
+        <span class="price">Rs.${p.price}</span>
+        <button class="add-btn" onclick="addToCart(${p.id})">Add to cart</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
 }

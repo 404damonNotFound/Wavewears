@@ -1,26 +1,30 @@
-/* Central product list. Edit prices, names, tags, and categories here —
-   every page pulls from this one file. category must match a page:
-   "fan", "shorts", "player", "embroidered", "clearance" */
+/* Central product list. Fields: id, category, name, price, sizes, image, bestseller.
+   category must match a page: "fan", "shorts", "player", "retro",
+   "embroidered", "clearance". sizes: [] means out of stock (shows
+   "Notify me" instead of "Add to cart"). image: path to a file in
+   your images/ folder — subfolders are fine, e.g. "images/Retro/bayern-away.jpg" —
+   leave "" if you don't have the photo yet, a placeholder box shows instead.
+   bestseller: true shows the item in the homepage Bestsellers section. */
 
 const PRODUCTS = [
-  { id: 1, name: "Rossoneri '94 Home", club: "AC Milan", price: 2499, category: "fan", tags: ["retro", "home", "serie a"] , inStock: true },
-  { id: 2, name: "Merseyside Red Away", club: "Liverpool", price: 1999, category: "fan", tags: ["away", "prem", "current"] , inStock: true },
-  { id: 3, name: "Blaugrana Third", club: "Barcelona", price: 2199, category: "fan", tags: ["third", "la liga", "current"] , inStock: false },
-  { id: 4, name: "Bavarian Home '01", club: "Bayern Munich", price: 2299, category: "fan", tags: ["retro", "home", "bundesliga"] , inStock: true },
+  { id: 1, category: "fan", name: "Rossoneri '94 Home", price: 2499, sizes: ["S", "M", "L", "XL"], image: "", bestseller: true },
+  { id: 2, category: "fan", name: "Merseyside Red Away", price: 1999, sizes: ["M", "L"], image: "", bestseller: false },
+  { id: 3, category: "fan", name: "Blaugrana Third", price: 2199, sizes: [], image: "", bestseller: false },
+  { id: 4, category: "fan", name: "Bavarian Home '01", price: 2299, sizes: ["S", "M", "L", "XL"], image: "", bestseller: false },
 
-  { id: 5, name: "Old Trafford Shorts Set", club: "Man United", price: 2799, category: "shorts", tags: ["home", "prem", "current"] , inStock: true },
-  { id: 6, name: "Canarinha Away Set", club: "Brazil NT", price: 2599, category: "shorts", tags: ["retro", "away", "national"] , inStock: true },
-  { id: 7, name: "Parisian Home Set", club: "PSG", price: 2999, category: "shorts", tags: ["home", "ligue 1", "current"] , inStock: true },
+  { id: 5, category: "shorts", name: "Old Trafford Shorts Set", price: 2799, sizes: ["S", "M", "L"], image: "", bestseller: true },
+  { id: 6, category: "shorts", name: "Canarinha Away Set", price: 2599, sizes: ["M", "L", "XL"], image: "", bestseller: false },
+  { id: 7, category: "shorts", name: "Parisian Home Set", price: 2999, sizes: ["S", "M"], image: "", bestseller: false },
 
-  { id: 8, name: "Vecchia Signora Away", club: "Juventus", price: 4499, category: "player", tags: ["away", "serie a", "current", "player issue"] , inStock: true },
-  { id: 9, name: "Santiago Bernabeu Home", club: "Real Madrid", price: 4799, category: "player", tags: ["home", "la liga", "current", "player issue"] , inStock: false },
-  { id: 10, name: "Etihad Home", club: "Man City", price: 4599, category: "player", tags: ["home", "prem", "current", "player issue"] , inStock: true },
+  { id: 8, category: "player", name: "Vecchia Signora Away", price: 4499, sizes: ["M", "L"], image: "", bestseller: false },
+  { id: 9, category: "player", name: "Santiago Bernabeu Home", price: 4799, sizes: [], image: "", bestseller: false },
+  { id: 10, category: "player", name: "Etihad Home", price: 4599, sizes: ["S", "M", "L", "XL"], image: "", bestseller: true },
 
-  { id: 11, name: "Custom Name + Number Home", club: "AC Milan", price: 3299, category: "embroidered", tags: ["home", "serie a", "personalised"] , inStock: true },
-  { id: 12, name: "Custom Name + Number Away", club: "Liverpool", price: 3399, category: "embroidered", tags: ["away", "prem", "personalised"] , inStock: true },
-  { id: 13, name: "Custom Badge + Number Third", club: "Barcelona", price: 3499, category: "embroidered", tags: ["third", "la liga", "personalised"] , inStock: true },
+  { id: 11, category: "retro", name: "Canarinha Home '98", price: 1599, sizes: ["S", "M", "L"], image: "", bestseller: false },
+  { id: 12, category: "retro", name: "Bavarian Away '99", price: 1499, sizes: [], image: "", bestseller: false },
 
-  { id: 14, name: "Bavarian Away '99", club: "Bayern Munich", price: 1499, category: "clearance", tags: ["retro", "away", "bundesliga", "sale"] , inStock: false },
-  { id: 15, name: "Old Trafford Away", club: "Man United", price: 1699, category: "clearance", tags: ["away", "prem", "sale"] , inStock: true },
-  { id: 16, name: "Canarinha Home '98", club: "Brazil NT", price: 1599, category: "clearance", tags: ["retro", "home", "national", "sale"] , inStock: true },
+  { id: 13, category: "embroidered", name: "Custom Name + Number Home", price: 3299, sizes: ["S", "M", "L", "XL"], image: "", bestseller: false },
+  { id: 14, category: "embroidered", name: "Custom Name + Number Away", price: 3399, sizes: ["M", "L"], image: "", bestseller: false },
+
+  { id: 15, category: "clearance", name: "Old Trafford Away", price: 1699, sizes: ["S", "XL"], image: "", bestseller: false },
 ];

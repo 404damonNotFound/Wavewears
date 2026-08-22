@@ -10,9 +10,12 @@
 
 <header class="site-header" id="site-header"></header>
 
-<section class="hero">
-  <h2 class="display">MATCHDAY KITS, CURATED</h2>
-  <p>Fan and player versions, shorts sets, embroidered customs, and clearance drops — all in one place.</p>
+<section class="hero" id="hero">
+  <div class="hero-slides" id="hero-slides"></div>
+  <div class="hero-content">
+    <h2 class="display" id="hero-heading">MATCHDAY KITS, CURATED</h2>
+    <p>Fan and player versions, shorts sets, embroidered customs, and clearance drops — all in one place.</p>
+  </div>
 </section>
 
 <div class="category-grid">
@@ -28,6 +31,10 @@
     <div class="tile-label">Category</div>
     <h3>Player version</h3>
   </a>
+  <a class="category-tile" href="retro.html">
+    <div class="tile-label">Category</div>
+    <h3>Retro</h3>
+  </a>
   <a class="category-tile" href="embroidered.html">
     <div class="tile-label">Category</div>
     <h3>Embroidered</h3>
@@ -38,6 +45,11 @@
   </a>
 </div>
 
+<section class="bestsellers-section" id="bestsellers-section">
+  <h2 class="display section-title">BESTSELLERS</h2>
+  <div class="grid" id="bestseller-grid"></div>
+</section>
+
 <footer class="site-footer">wavewears — DM @wavewears_ on Instagram to order</footer>
 
 <div id="site-cart"></div>
@@ -46,6 +58,9 @@
 <script src="site.js"></script>
 <script>
   initSite("home");
+  initHeroSlideshow();
+  renderBestsellers();
+  initTypewriter();
 </script>
 </body>
 </html>
