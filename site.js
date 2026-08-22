@@ -1,0 +1,346 @@
+/* Shared across every page: header/nav, cart drawer, and category filtering.
+   Include this after products.js (if the page has a catalog) and call
+   initSite('pageKey') at the bottom of the page. */
+
+const INSTAGRAM_HANDLE = "wavewears_";
+
+/* Paste your Formspree (or similar) form endpoint here to make "Notify me"
+   submissions actually reach you by email. Sign up free at formspree.io,
+   create a form, and replace the URL below with the one they give you.
+   Until you do, submissions will show an error instead of sending. */
+const NOTIFY_FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+
+const NAV_LINKS = [
+  { key: "home", label: "Home", href: "index.html" },
+  { key: "fan", label: "Fan version", href: "fan-version.html" },
+  { key: "shorts", label: "Shorts sets", href: "shorts-sets.html" },
+  { key: "player", label: "Player version", href: "player-version.html" },
+  { key: "embroidered", label: "Embroidered", href: "embroidered.html" },
+  { key: "clearance", label: "Clearance", href: "clearance.html" },
+  { key: "support", label: "Support", href: "support.html" },
+];
+
+let cart = JSON.parse(localStorage.getItem("wavewears_cart") || "{}");
+let activeTags = [];
+let showOutOfStock = true;
+
+function saveCart() {
+  localStorage.setItem("wavewears_cart", JSON.stringify(cart));
+}
+
+function initHeader(pageKey) {
+  const header = document.getElementById("site-header");
+  if (!header) return;
+  header.innerHTML = `
+    <div class="brand">
+      <h1 class="display">WAVE<span>WEARS</span></h1>
+      <p>Matchday kits, curated</p>
+    </div>
+    <nav class="site-nav">
+      ${NAV_LINKS.map(l => `<a href="${l.href}" class="${l.key === pageKey ? "active" : ""}">${l.label}</a>`).join("")}
+    </nav>
+    <button id="cart-toggle" onclick="openCart()">Cart (<span id="cart-count">0</span>)</button>
+  `;
+}
+
+function initCartDrawer() {
+  const mount = document.getElementById("site-cart");
+  if (!mount) return;
+  mount.innerHTML = `
+    <div id="overlay" onclick="closeCartOverlay(event)">
+      <div id="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-head">
+          <h2 class="display">CART</h2>
+          <button id="close-cart" onclick="closeCart()">&times;</button>
+        </div>
+        <div id="cart-items"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCart() {
+  const itemsEl = document.getElementById("cart-items");
+  if (!itemsEl || typeof PRODUCTS === "undefined") {
+    const countEl = document.getElementById("cart-count");
+    if (countEl) countEl.textContent = Object.values(cart).reduce((s, q) => s + q, 0);
+    return;
+  }
+  const entries = Object.entries(cart)
+    .map(([id, qty]) => ({ ...PRODUCTS.find(p => p.id === Number(id)), qty }))
+    .filter(i => i.id);
+  const count = entries.reduce((s, i) => s + i.qty, 0);
+  const total = entries.reduce((s, i) => s + i.qty * i.price, 0);
+
+  const countEl = document.getElementById("cart-count");
+  if (countEl) countEl.textContent = count;
+
+  if (entries.length === 0) {
+    itemsEl.innerHTML = '<p class="empty-cart">Empty. Add some kits.</p>';
+    return;
+  }
+
+  let html = "";
+  entries.forEach(item => {
+    html += `
+      <div class="cart-item">
+        <div>
+          <div class="name">${item.name}</div>
+          <div class="unit-price">Rs.${item.price} each</div>
+        </div>
+        <div class="qty-controls">
+          <button onclick="removeFromCart(${item.id})">-</button>
+          <span>${item.qty}</span>
+          <button onclick="addToCart(${item.id})">+</button>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="cart-total-row">
+      <span class="label">Total</span>
+      <span class="amount">Rs.${total}</span>
+    </div>
+    <button id="checkout-btn" onclick="checkoutViaInstagram()">Checkout via Instagram DM</button>
+    <button id="copy-btn" onclick="copyOrder()"><span id="copy-label">Copy order text</span></button>
+    <p class="hint">This opens your Instagram DMs with @${INSTAGRAM_HANDLE} and copies the order to your clipboard — just paste it in.</p>
+  `;
+  itemsEl.innerHTML = html;
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  if (cart[id] <= 1) delete cart[id];
+  else cart[id] -= 1;
+  saveCart();
+  renderCart();
+}
+
+function buildOrderText() {
+  const entries = Object.entries(cart)
+    .map(([id, qty]) => ({ ...PRODUCTS.find(p => p.id === Number(id)), qty }))
+    .filter(i => i.id);
+  const total = entries.reduce((s, i) => s + i.qty * i.price, 0);
+  const lines = entries.map(i => `${i.qty}x ${i.name} (${i.club}) - Rs.${i.price * i.qty}`);
+  return `Hi wavewears! I'd like to order:\n${lines.join("\n")}\n\nTotal: Rs.${total}`;
+}
+
+function copyOrder() {
+  const text = buildOrderText();
+  navigator.clipboard.writeText(text).catch(() => {});
+  const label = document.getElementById("copy-label");
+  if (label) {
+    label.textContent = "Copied — paste it in the DM";
+    setTimeout(() => { if (label) label.textContent = "Copy order text"; }, 1800);
+  }
+}
+
+function checkoutViaInstagram() {
+  copyOrder();
+  window.open(`https://ig.me/m/${INSTAGRAM_HANDLE}`, "_blank");
+}
+
+function openCart() { document.getElementById("overlay").classList.add("open"); }
+function closeCart() { document.getElementById("overlay").classList.remove("open"); }
+function closeCartOverlay(e) { if (e.target.id === "overlay") closeCart(); }
+
+/* Category page catalog rendering (fan / shorts / player / embroidered / clearance) */
+function renderChips(category) {
+  const container = document.getElementById("chip-container");
+  if (!container) return;
+  const tagSet = new Set();
+  PRODUCTS.filter(p => p.category === category).forEach(p => p.tags.forEach(t => tagSet.add(t)));
+  const tags = Array.from(tagSet);
+
+  container.innerHTML = "";
+  tags.forEach(tag => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (activeTags.includes(tag) ? " active" : "");
+    btn.textContent = tag;
+    btn.onclick = () => { toggleTag(tag, category); };
+    container.appendChild(btn);
+  });
+  if (activeTags.length > 0) {
+    const clear = document.createElement("button");
+    clear.className = "clear-btn";
+    clear.textContent = "clear";
+    clear.onclick = () => { activeTags = []; renderChips(category); renderProducts(category); };
+    container.appendChild(clear);
+  }
+}
+
+function toggleTag(tag, category) {
+  activeTags = activeTags.includes(tag) ? activeTags.filter(t => t !== tag) : [...activeTags, tag];
+  renderChips(category);
+  renderProducts(category);
+}
+
+function ensureStockToggle(category) {
+  const filtersDiv = document.querySelector(".filters");
+  if (!filtersDiv || document.getElementById("stock-toggle")) return;
+  const row = document.createElement("div");
+  row.className = "stock-toggle-row";
+  row.innerHTML = `
+    <label class="switch">
+      <input type="checkbox" id="stock-toggle" ${showOutOfStock ? "checked" : ""} />
+      <span class="slider"></span>
+    </label>
+    <span class="switch-label">Show out of stock</span>
+  `;
+  filtersDiv.appendChild(row);
+  document.getElementById("stock-toggle").addEventListener("change", (e) => {
+    showOutOfStock = e.target.checked;
+    renderProducts(category);
+  });
+}
+
+function renderProducts(category) {
+  const grid = document.getElementById("product-grid");
+  if (!grid) return;
+  let base = PRODUCTS.filter(p => p.category === category);
+  if (!showOutOfStock) base = base.filter(p => p.inStock);
+  const list = activeTags.length === 0 ? base : base.filter(p => activeTags.some(t => p.tags.includes(t)));
+
+  grid.innerHTML = "";
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="empty-msg">No jerseys match those tags.</div>';
+    return;
+  }
+
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card" + (p.inStock ? "" : " out-of-stock");
+    card.innerHTML = `
+      <div class="num display">${String(p.id).padStart(2, "0")}</div>
+      <div class="club">${p.club}</div>
+      <h3>${p.name}</h3>
+      <div class="tags">
+        ${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+        ${p.inStock ? "" : '<span class="tag stock-tag">out of stock</span>'}
+      </div>
+      <div class="row">
+        <span class="price">Rs.${p.price}</span>
+        ${p.inStock
+          ? `<button class="add-btn" onclick="addToCart(${p.id})">Add to cart</button>`
+          : `<button class="notify-btn" onclick="openNotifyModal(${p.id})">Notify me</button>`}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function initCatalog(category) {
+  activeTags = [];
+  renderChips(category);
+  ensureStockToggle(category);
+  renderProducts(category);
+}
+
+/* Out-of-stock "notify me" modal */
+function initNotifyModal() {
+  if (document.getElementById("notify-overlay")) return;
+  const mount = document.createElement("div");
+  mount.innerHTML = `
+    <div id="notify-overlay" onclick="closeNotifyOverlay(event)">
+      <div id="notify-box" onclick="event.stopPropagation()">
+        <div class="drawer-head">
+          <h2 class="display" id="notify-title">NOTIFY ME</h2>
+          <button id="close-notify" onclick="closeNotifyModal()">&times;</button>
+        </div>
+        <p class="notify-sub" id="notify-product-name"></p>
+        <form id="notify-form" onsubmit="submitNotify(event)">
+          <div class="notify-method">
+            <label><input type="radio" name="method" value="email" checked onchange="updateNotifyPlaceholder()"> Email</label>
+            <label><input type="radio" name="method" value="sms" onchange="updateNotifyPlaceholder()"> SMS</label>
+          </div>
+          <input type="text" id="notify-contact" placeholder="you@example.com" required />
+          <button type="submit" id="notify-submit-btn">Notify me when back in stock</button>
+          <p id="notify-status" class="hint"></p>
+        </form>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(mount.firstElementChild);
+}
+
+let notifyProductId = null;
+
+function openNotifyModal(productId) {
+  initNotifyModal();
+  notifyProductId = productId;
+  const product = PRODUCTS.find(p => p.id === productId);
+  document.getElementById("notify-product-name").textContent = product ? `${product.name} (${product.club})` : "";
+  document.getElementById("notify-status").textContent = "";
+  document.getElementById("notify-overlay").classList.add("open");
+}
+
+function closeNotifyModal() {
+  const overlay = document.getElementById("notify-overlay");
+  if (overlay) overlay.classList.remove("open");
+}
+
+function closeNotifyOverlay(e) {
+  if (e.target.id === "notify-overlay") closeNotifyModal();
+}
+
+function updateNotifyPlaceholder() {
+  const method = document.querySelector('input[name="method"]:checked').value;
+  const input = document.getElementById("notify-contact");
+  input.placeholder = method === "email" ? "you@example.com" : "10-digit mobile number";
+  input.type = method === "email" ? "email" : "tel";
+}
+
+function submitNotify(event) {
+  event.preventDefault();
+  const method = document.querySelector('input[name="method"]:checked').value;
+  const contact = document.getElementById("notify-contact").value.trim();
+  const product = PRODUCTS.find(p => p.id === notifyProductId);
+  const statusEl = document.getElementById("notify-status");
+
+  if (NOTIFY_FORM_ENDPOINT.includes("YOUR_FORM_ID")) {
+    statusEl.textContent = "Notify form isn't connected yet — add your Formspree endpoint in site.js.";
+    statusEl.style.color = "#C8332B";
+    return;
+  }
+
+  statusEl.textContent = "Sending...";
+  statusEl.style.color = "";
+
+  const formData = new FormData();
+  formData.append("product", product ? `${product.name} (${product.club})` : "unknown item");
+  formData.append("notify_method", method);
+  formData.append("contact", contact);
+
+  fetch(NOTIFY_FORM_ENDPOINT, {
+    method: "POST",
+    headers: { "Accept": "application/json" },
+    body: formData,
+  })
+    .then(res => {
+      if (res.ok) {
+        statusEl.textContent = "You're on the list — we'll reach out when it's back.";
+        statusEl.style.color = "#1E6FA8";
+        document.getElementById("notify-contact").value = "";
+      } else {
+        statusEl.textContent = "Something went wrong — try again in a bit.";
+        statusEl.style.color = "#C8332B";
+      }
+    })
+    .catch(() => {
+      statusEl.textContent = "Something went wrong — check your connection.";
+      statusEl.style.color = "#C8332B";
+    });
+}
+
+function initSite(pageKey) {
+  initHeader(pageKey);
+  initCartDrawer();
+  initNotifyModal();
+  renderCart();
+}

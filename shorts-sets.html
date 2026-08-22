@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shorts sets — Wavewears</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="site-header" id="site-header"></header>
+
+<div class="page-banner">
+  <div class="eyebrow">Category</div>
+  <h2 class="display">SHORTS SETS</h2>
+  <p class="sub">Full kit, top and shorts matched. No mixing and matching needed.</p>
+</div>
+
+<div class="filters">
+  <div class="label">Filter by tag</div>
+  <div class="chips" id="chip-container"></div>
+</div>
+
+<div class="grid" id="product-grid"></div>
+
+<footer class="site-footer">wavewears — DM @wavewears_ on Instagram to order</footer>
+
+<div id="site-cart"></div>
+
+<script src="products.js"></script>
+<script src="site.js"></script>
+<script>
+  initSite("shorts");
+  initCatalog("shorts");
+</script>
+</body>
+</html>
