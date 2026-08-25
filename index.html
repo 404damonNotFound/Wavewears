@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Wavewears — matchday football jerseys: fan and player versions, shorts sets, embroidered customs, retro kits, and clearance deals. Order directly via Instagram DM." />
 <title>Wavewears — Matchday kits</title>
 <link rel="stylesheet" href="style.css" />
+<link rel="icon" type="image/png" href="favicon.png" />
 </head>
 <body>
 
@@ -50,6 +52,11 @@
   <div class="grid" id="bestseller-grid"></div>
 </section>
 
+<section class="reviews-section" id="reviews-section">
+  <h2 class="display section-title">WHAT CUSTOMERS SAY</h2>
+  <div class="reviews-grid" id="reviews-grid"></div>
+</section>
+
 <footer class="site-footer">wavewears — DM @wavewears_ on Instagram to order</footer>
 
 <div id="site-cart"></div>
@@ -60,6 +67,7 @@
   initSite("home");
   initHeroSlideshow();
   renderBestsellers();
+  renderReviews();
   initTypewriter();
 </script>
 </body>

@@ -6,15 +6,24 @@ const INSTAGRAM_HANDLE = "wavewears_";
 
 const NOTIFY_FORM_ENDPOINT = "https://formspree.io/f/mwlezqja";
 
-/* Homepage hero slideshow. Add your photos to an images/homepage/ folder
-   and list their paths here, in the order you want them to rotate.
-   Leave this array empty and the hero just keeps its current gradient
-   background — nothing breaks either way. */
+
 const HERO_IMAGES = [
-  // "images/homepage/hero-1.jpg",
-  // "images/homepage/hero-2.jpg",
+   "images/homepage/hero-1.png",
+  //"images/homepage/hero-2.jpeg",
+  "images/homepage/hero-3.jpg",
+  //"images/homepage/hero-4.jpeg",
+  //"images/homepage/hero-5.jpg"
 ];
-const HERO_SLIDE_INTERVAL_MS = 5000;
+const HERO_SLIDE_INTERVAL_MS = 7000;
+
+
+const REVIEWS = [
+  { name: "Rohan .", rating: 5, text: "Quality was way better than I expected for the price. Fit true to size too.", screenshot: "images/reviews/review1.jpeg" },
+  { name: "Ananya .", rating: 5, text: "Ordered a custom jersey, came out clean. Guy replies quick on Instagram too.", screenshot: "images/reviews/review2.jpeg" },
+  { name: "Vikram .", rating: 4, text: "Good stuff, took a few days longer than expected but was worth the wait.", screenshot: "images/reviews/review3.jpeg" },
+  {name : "Sumit", rating : 5,text: "Got my first jersey from them and was not disappointed.", screenshot: "images/reviews/review4.jpeg"},
+
+];
 
 const NAV_LINKS = [
   { key: "home", label: "Home", href: "index.html" },
@@ -314,6 +323,55 @@ function submitNotify(event) {
     });
 }
 
+/* Homepage customer reviews grid. */
+function renderReviews() {
+  const grid = document.getElementById("reviews-grid");
+  if (!grid || REVIEWS.length === 0) return;
+
+  grid.innerHTML = "";
+  REVIEWS.forEach((r, i) => {
+    const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+    const card = document.createElement("div");
+    card.className = "review-card";
+    card.innerHTML = `
+      <div class="review-stars">${stars}</div>
+      <p class="review-text">"${r.text}"</p>
+      <p class="review-name">— ${r.name}</p>
+      ${r.screenshot
+        ? `<img class="review-thumb" src="${r.screenshot}" alt="Screenshot from ${r.name}" onclick="openReviewLightbox(${i})">`
+        : ""}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* Review screenshot lightbox — click a thumbnail to view it full-size. */
+function initReviewLightbox() {
+  if (document.getElementById("review-lightbox")) return;
+  const mount = document.createElement("div");
+  mount.innerHTML = `
+    <div id="review-lightbox" onclick="closeReviewLightbox(event)">
+      <img id="review-lightbox-img" src="" alt="Review screenshot, full size">
+      <button id="review-lightbox-close" onclick="closeReviewLightbox(event)">&times;</button>
+    </div>
+  `;
+  document.body.appendChild(mount.firstElementChild);
+}
+
+function openReviewLightbox(index) {
+  initReviewLightbox();
+  const review = REVIEWS[index];
+  if (!review || !review.screenshot) return;
+  document.getElementById("review-lightbox-img").src = review.screenshot;
+  document.getElementById("review-lightbox").classList.add("open");
+}
+
+function closeReviewLightbox(e) {
+  if (e.target.id === "review-lightbox" || e.target.id === "review-lightbox-close") {
+    document.getElementById("review-lightbox").classList.remove("open");
+  }
+}
+
 function initSite(pageKey) {
   initHeader(pageKey);
   initCartDrawer();
@@ -325,7 +383,7 @@ function initSite(pageKey) {
    already in the element, retypes it character by character with a
    blinking cursor. Change the heading by editing the <h2> text in
    index.html — no config needed here. */
-function initTypewriter(speed = 60) {
+function initTypewriter(speed = 50) {
   const el = document.getElementById("hero-heading");
   if (!el) return;
   const fullText = el.textContent.trim();
