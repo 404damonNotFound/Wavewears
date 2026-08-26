@@ -8,7 +8,7 @@ const NOTIFY_FORM_ENDPOINT = "https://formspree.io/f/mwlezqja";
 
 
 const HERO_IMAGES = [
-   "images/homepage/hero-1.png",
+  "images/homepage/hero-1.png",
   //"images/homepage/hero-2.jpeg",
   "images/homepage/hero-3.jpg",
   //"images/homepage/hero-4.jpeg",
@@ -17,23 +17,73 @@ const HERO_IMAGES = [
 const HERO_SLIDE_INTERVAL_MS = 7000;
 
 
-const REVIEWS = [
-  { name: "Rohan .", rating: 5, text: "Quality was way better than I expected for the price. Fit true to size too.", screenshot: "images/reviews/review1.jpeg" },
-  { name: "Ananya .", rating: 5, text: "Ordered a custom jersey, came out clean. Guy replies quick on Instagram too.", screenshot: "images/reviews/review2.jpeg" },
-  { name: "Vikram .", rating: 4, text: "Good stuff, took a few days longer than expected but was worth the wait.", screenshot: "images/reviews/review3.jpeg" },
-  {name : "Sumit", rating : 5,text: "Got my first jersey from them and was not disappointed.", screenshot: "images/reviews/review4.jpeg"},
+const REVIEWS = [{
+    name: "Rohan .",
+    rating: 5,
+    text: "Quality was way better than I expected for the price. Fit true to size too.",
+    screenshot: "images/reviews/review1.jpeg"
+  },
+  {
+    name: "Ananya .",
+    rating: 5,
+    text: "Ordered a custom jersey, came out clean. Guy replies quick on Instagram too.",
+    screenshot: "images/reviews/review2.jpeg"
+  },
+  {
+    name: "Vikram .",
+    rating: 4,
+    text: "Good stuff, took a few days longer than expected but was worth the wait.",
+    screenshot: "images/reviews/review3.jpeg"
+  },
+  {
+    name: "Sumit",
+    rating: 5,
+    text: "Got my first jersey from them and was not disappointed.",
+    screenshot: "images/reviews/review4.jpeg"
+  },
 
 ];
 
-const NAV_LINKS = [
-  { key: "home", label: "Home", href: "index.html" },
-  { key: "fan", label: "Fan version", href: "fan-version.html" },
-  { key: "shorts", label: "Shorts sets", href: "shorts-sets.html" },
-  { key: "player", label: "Player version", href: "player-version.html" },
-  { key: "retro", label: "Retro", href: "retro.html" },
-  { key: "embroidered", label: "Embroidered", href: "embroidered.html" },
-  { key: "clearance", label: "Clearance", href: "clearance.html" },
-  { key: "support", label: "Support", href: "support.html" },
+const NAV_LINKS = [{
+    key: "home",
+    label: "Home",
+    href: "index.html"
+  },
+  {
+    key: "fan",
+    label: "Fan version",
+    href: "fan-version.html"
+  },
+  {
+    key: "shorts",
+    label: "Shorts sets",
+    href: "shorts-sets.html"
+  },
+  {
+    key: "player",
+    label: "Player version",
+    href: "player-version.html"
+  },
+  {
+    key: "retro",
+    label: "Retro",
+    href: "retro.html"
+  },
+  {
+    key: "embroidered",
+    label: "Embroidered",
+    href: "embroidered.html"
+  },
+  {
+    key: "clearance",
+    label: "Clearance",
+    href: "clearance.html"
+  },
+  {
+    key: "support",
+    label: "Support",
+    href: "support.html"
+  },
 ];
 
 let cart = JSON.parse(localStorage.getItem("wavewears_cart") || "{}");
@@ -82,7 +132,10 @@ function renderCart() {
     return;
   }
   const entries = Object.entries(cart)
-    .map(([id, qty]) => ({ ...PRODUCTS.find(p => p.id === Number(id)), qty }))
+    .map(([id, qty]) => ({
+      ...PRODUCTS.find(p => p.id === Number(id)),
+      qty
+    }))
     .filter(i => i.id);
   const count = entries.reduce((s, i) => s + i.qty, 0);
   const total = entries.reduce((s, i) => s + i.qty * i.price, 0);
@@ -139,7 +192,10 @@ function removeFromCart(id) {
 
 function buildOrderText() {
   const entries = Object.entries(cart)
-    .map(([id, qty]) => ({ ...PRODUCTS.find(p => p.id === Number(id)), qty }))
+    .map(([id, qty]) => ({
+      ...PRODUCTS.find(p => p.id === Number(id)),
+      qty
+    }))
     .filter(i => i.id);
   const total = entries.reduce((s, i) => s + i.qty * i.price, 0);
   const lines = entries.map(i => `${i.qty}x ${i.name} - Rs.${i.price * i.qty}`);
@@ -152,7 +208,9 @@ function copyOrder() {
   const label = document.getElementById("copy-label");
   if (label) {
     label.textContent = "Copied — paste it in the DM";
-    setTimeout(() => { if (label) label.textContent = "Copy order text"; }, 1800);
+    setTimeout(() => {
+      if (label) label.textContent = "Copy order text";
+    }, 1800);
   }
 }
 
@@ -161,9 +219,17 @@ function checkoutViaInstagram() {
   window.open(`https://ig.me/m/${INSTAGRAM_HANDLE}`, "_blank");
 }
 
-function openCart() { document.getElementById("overlay").classList.add("open"); }
-function closeCart() { document.getElementById("overlay").classList.remove("open"); }
-function closeCartOverlay(e) { if (e.target.id === "overlay") closeCart(); }
+function openCart() {
+  document.getElementById("overlay").classList.add("open");
+}
+
+function closeCart() {
+  document.getElementById("overlay").classList.remove("open");
+}
+
+function closeCartOverlay(e) {
+  if (e.target.id === "overlay") closeCart();
+}
 
 /* Category page catalog rendering (fan / shorts / player / retro / embroidered / clearance) */
 function ensureStockToggle(category) {
@@ -203,8 +269,8 @@ function renderProducts(category) {
     card.className = "card" + (inStock ? "" : " out-of-stock");
     card.innerHTML = `
       ${p.image
-        ? `<img class="card-img" src="${p.image}" alt="${p.name}">`
-        : `<div class="card-img placeholder-img">No image yet</div>`}
+        ? `<img class="card-img" src="${p.image}" alt="${p.name}" onclick="openProductLightbox(this.src, this.alt)">`
+  : `<div class="card-img placeholder-img">No image yet</div>`}
       <h3>${p.name}</h3>
       <div class="tags">
         ${inStock
@@ -303,10 +369,12 @@ function submitNotify(event) {
   formData.append("contact", contact);
 
   fetch(NOTIFY_FORM_ENDPOINT, {
-    method: "POST",
-    headers: { "Accept": "application/json" },
-    body: formData,
-  })
+      method: "POST",
+      headers: {
+        "Accept": "application/json"
+      },
+      body: formData,
+    })
     .then(res => {
       if (res.ok) {
         statusEl.textContent = "You're on the list — we'll reach out when it's back.";
@@ -371,11 +439,58 @@ function closeReviewLightbox(e) {
     document.getElementById("review-lightbox").classList.remove("open");
   }
 }
+/* Product image lightbox */
+function initProductLightbox() {
+  if (document.getElementById("product-lightbox")) return;
+
+  const mount = document.createElement("div");
+
+  mount.innerHTML = `
+    <div id="product-lightbox" onclick="closeProductLightbox(event)">
+      <button id="product-lightbox-close" onclick="closeProductLightbox(event)">&times;</button>
+      <img id="product-lightbox-img" src="" alt="">
+    </div>
+  `;
+
+  document.body.appendChild(mount.firstElementChild);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const lightbox = document.getElementById("product-lightbox");
+
+      if (lightbox) {
+        lightbox.classList.remove("open");
+      }
+    }
+  });
+}
+
+function openProductLightbox(src, alt) {
+  initProductLightbox();
+
+  const lightbox = document.getElementById("product-lightbox");
+  const image = document.getElementById("product-lightbox-img");
+
+  image.src = src;
+  image.alt = alt || "Product image";
+
+  lightbox.classList.add("open");
+}
+
+function closeProductLightbox(e) {
+  if (
+    e.target.id === "product-lightbox" ||
+    e.target.id === "product-lightbox-close"
+  ) {
+    document.getElementById("product-lightbox").classList.remove("open");
+  }
+}
 
 function initSite(pageKey) {
   initHeader(pageKey);
   initCartDrawer();
   initNotifyModal();
+  initProductLightbox();
   renderCart();
 }
 
@@ -391,6 +506,7 @@ function initTypewriter(speed = 50) {
   el.classList.add("typewriter");
 
   let i = 0;
+
   function typeNext() {
     if (i <= fullText.length) {
       el.textContent = fullText.slice(0, i);

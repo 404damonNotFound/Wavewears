@@ -1,74 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Wavewears — matchday football jerseys: fan and player versions, shorts sets, embroidered customs, retro kits, and clearance deals. Order directly via Instagram DM." />
-<title>Wavewears — Matchday kits</title>
-<link rel="stylesheet" href="style.css" />
-<link rel="icon" type="image/png" href="favicon.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Wavewears — matchday football jerseys: fan and player versions, shorts sets, embroidered customs, retro kits, and clearance deals. Order directly via Instagram DM." />
+  <title>Wavewears — Matchday kits</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="favicon.png" />
 </head>
+
 <body>
 
-<header class="site-header" id="site-header"></header>
+  <header class="site-header" id="site-header"></header>
 
-<section class="hero" id="hero">
-  <div class="hero-slides" id="hero-slides"></div>
-  <div class="hero-content">
-    <h2 class="display" id="hero-heading">MATCHDAY KITS, CURATED</h2>
-    <p>Fan and player versions, shorts sets, embroidered customs, and clearance drops — all in one place.</p>
+  <section class="hero" id="hero">
+    <div class="hero-slides" id="hero-slides"></div>
+    <div class="hero-content">
+      <h2 class="display" id="hero-heading">MATCHDAY KITS, CURATED</h2>
+      <p>Fan and player versions, shorts sets, embroidered customs, and clearance drops — all in one place.</p>
+    </div>
+  </section>
+
+  <div class="category-grid">
+    <a class="category-tile" href="fan-version.html">
+      <div class="tile-label">Category</div>
+      <h3>Fan version</h3>
+    </a>
+    <a class="category-tile" href="shorts-sets.html">
+      <div class="tile-label">Category</div>
+      <h3>Shorts sets</h3>
+    </a>
+    <a class="category-tile" href="player-version.html">
+      <div class="tile-label">Category</div>
+      <h3>Player version</h3>
+    </a>
+    <a class="category-tile" href="retro.html">
+      <div class="tile-label">Category</div>
+      <h3>Retro</h3>
+    </a>
+    <a class="category-tile" href="embroidered.html">
+      <div class="tile-label">Category</div>
+      <h3>Embroidered</h3>
+    </a>
+    <a class="category-tile" href="clearance.html">
+      <div class="tile-label">Category</div>
+      <h3>Clearance</h3>
+    </a>
   </div>
-</section>
 
-<div class="category-grid">
-  <a class="category-tile" href="fan-version.html">
-    <div class="tile-label">Category</div>
-    <h3>Fan version</h3>
-  </a>
-  <a class="category-tile" href="shorts-sets.html">
-    <div class="tile-label">Category</div>
-    <h3>Shorts sets</h3>
-  </a>
-  <a class="category-tile" href="player-version.html">
-    <div class="tile-label">Category</div>
-    <h3>Player version</h3>
-  </a>
-  <a class="category-tile" href="retro.html">
-    <div class="tile-label">Category</div>
-    <h3>Retro</h3>
-  </a>
-  <a class="category-tile" href="embroidered.html">
-    <div class="tile-label">Category</div>
-    <h3>Embroidered</h3>
-  </a>
-  <a class="category-tile" href="clearance.html">
-    <div class="tile-label">Category</div>
-    <h3>Clearance</h3>
-  </a>
-</div>
+  <section class="bestsellers-section" id="bestsellers-section">
+    <h2 class="display section-title">BESTSELLERS</h2>
+    <div class="grid" id="bestseller-grid"></div>
+  </section>
 
-<section class="bestsellers-section" id="bestsellers-section">
-  <h2 class="display section-title">BESTSELLERS</h2>
-  <div class="grid" id="bestseller-grid"></div>
-</section>
+  <section class="reviews-section" id="reviews-section">
+    <h2 class="display section-title">WHAT CUSTOMERS SAY</h2>
+    <div class="reviews-grid" id="reviews-grid"></div>
+  </section>
 
-<section class="reviews-section" id="reviews-section">
-  <h2 class="display section-title">WHAT CUSTOMERS SAY</h2>
-  <div class="reviews-grid" id="reviews-grid"></div>
-</section>
+  <footer class="site-footer">wavewears — DM @wavewears_ on Instagram to order</footer>
 
-<footer class="site-footer">wavewears — DM @wavewears_ on Instagram to order</footer>
+  <div id="site-cart"></div>
 
-<div id="site-cart"></div>
-
-<script src="products.js"></script>
-<script src="site.js"></script>
-<script>
-  initSite("home");
-  initHeroSlideshow();
-  renderBestsellers();
-  renderReviews();
-  initTypewriter();
-</script>
+  <script src="products.js"></script>
+  <script src="site.js"></script>
+  <script>
+    initSite("home");
+    initHeroSlideshow();
+    renderBestsellers();
+    renderReviews();
+    initTypewriter();
+  </script>
 </body>
+
 </html>
