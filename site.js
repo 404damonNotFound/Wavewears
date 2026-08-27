@@ -20,17 +20,17 @@ const HERO_SLIDE_INTERVAL_MS = 7000;
 const REVIEWS = [{
     name: "Rohan .",
     rating: 5,
-    text: "Quality was way better than I expected for the price. Fit true to size too.",
+    text: "Quality was better than I expected for the price. Fit true to size too.",
     screenshot: "images/reviews/review1.jpeg"
   },
   {
-    name: "Ananya .",
+    name: "Sohit .",
     rating: 5,
     text: "Ordered a custom jersey, came out clean. Guy replies quick on Instagram too.",
     screenshot: "images/reviews/review2.jpeg"
   },
   {
-    name: "Vikram .",
+    name: "Anshu .",
     rating: 4,
     text: "Good stuff, took a few days longer than expected but was worth the wait.",
     screenshot: "images/reviews/review3.jpeg"
